@@ -1,0 +1,105 @@
+# RECOMMENDED APPS FOR GRAPHENEOS
+# =================================
+# This is a checklist of apps to install manually via F-Droid or Aurora Store.
+# Core apps (F-Droid, Aurora Store, Obtainium) are installed automatically.
+#
+# SOURCE KEY:
+#   [F] = F-Droid (prefer when available - open source builds)
+#   [A] = Aurora Store (for proprietary/Play Store apps)
+#   [G] = GitHub/Obtainium (direct APK updates)
+#   [P] = APKPure (via apkeep)
+#   [M] = Manual config required after install
+
+# ============================================
+# ESSENTIAL (Installed automatically by script)
+# ============================================
+# F-Droid              [G] - Primary FOSS app source
+# Aurora Store         [F] - Google Play alternative
+# Obtainium            [F][G] - Direct APK updates from GitHub
+
+# ============================================
+# WORK PROFILE ISOLATION
+# ============================================
+Shelter              [F] - Work profile isolation
+Insular              [F] - Alternative to Shelter
+
+# ============================================
+# COMMUNICATION
+# ============================================
+Signal               [A][F] - Primary secure messenger
+Session              [F][G] - Decentralized, no phone number
+Telegram X           [A]
+WhatsApp             [A][M] - Config: Settings → App → WhatsApp → Scope → Disabled
+Discord              [A]
+Skype                [A]
+
+# ============================================
+# EMAIL
+# ============================================
+EdisonMail           [A][M] - See SETUP.md for configuration
+
+# ============================================
+# MEDIA
+# ============================================
+VLC                  [A][F][M] - Config: Settings → Audio → Audio playlist mode → ON
+Neutron Player       [A][M] - Login via NeutronID
+NewPipe              [F] - YouTube alternative (v0.27.2+)
+Float Tube           [A]
+Plexamp              [A]
+Roon                 [A]
+AntennaPod           [F] - Podcasts
+Audiobookshelf       [F][G]
+Wavelet              [A][M] - See pittvandewitt.github.io/Wavelet/Settings
+
+# ============================================
+# PRODUCTIVITY
+# ============================================
+Joplin               [F][G] - Notes, E2E sync
+KeePassDX            [F] - Password manager
+FreeOTP              [F] - 2FA (by RedHat)
+DavX5                [F] - CalDAV/CardDAV sync
+Deepl                [A] - Translation
+Microsoft Translator [A]
+GptAssist            [A] - ChatGPT alternative
+Voice Recorder       [A]
+
+# ============================================
+# KEYBOARDS
+# ============================================
+Gboard               [A]
+Microsoft Swiftkey   [A]
+
+# ============================================
+# FINANCE
+# ============================================
+Aqua Wallet          [G] - Bitcoin → prepaid VISA
+CoinGecko            [A]
+DBS Digibank         [A] - Digital token limited to 1 device
+UBS Twint            [A]
+Cards - Mobile Wallet [A] - Google Pay alternative
+
+# ============================================
+# TRAVEL
+# ============================================
+SBB Mobile           [A] - Swiss rail
+Trenitalia           [A] - Italian rail
+Ticketcorner         [A]
+Uber                 [A]
+SingaporeAir         [A]
+osmAND               [F] - Offline maps
+# Alitalia           [A] - Does NOT work on GrapheneOS
+
+# ============================================
+# UTILITIES
+# ============================================
+Brave                [A][F] - Browser
+ExpressVPN           [A]
+Simple Contacts      [F]
+Pixel Camera         [A]
+BusyBox Free         [F]
+Airdroid             [A]
+Airolo               [A]
+Breakthrough         [A]
+Rootseed             [A]
+APKPure App          [P]
+XAPK Installer       [P]

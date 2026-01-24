@@ -1,0 +1,6 @@
+# Ignore APK files
+*.apk
+*.apks
+
+# Ignore APK cache directory
+apks/cache/

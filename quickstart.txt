@@ -1,0 +1,102 @@
+GrapheneOS + Shizuku Quick Start
+=================================
+
+IMPORTANT: These scripts do NOT install GrapheneOS.
+GrapheneOS must already be installed on your device.
+To install: https://grapheneos.org/install/web
+
+These scripts configure your device AFTER GrapheneOS installation.
+
+
+FIRST-TIME SETUP (Interactive Wizard)
+-------------------------------------
+./scripts/00-complete-setup.sh
+
+  - Guides you through entire process step-by-step
+  - Shows what settings will be applied
+  - Shows what apps will be installed
+  - Tells you when to do manual steps on device
+
+
+ALREADY CONNECTED? (Skip Wireless Setup)
+----------------------------------------
+./scripts/00-complete-setup.sh skip-wireless
+
+  - Use when ADB is already connected to device
+  - Skips pairing/connection phases
+  - Goes straight to applying settings and installing apps
+
+
+AFTER DEVICE REBOOT (Quick Reconnect)
+-------------------------------------
+./scripts/02-post-reboot.sh pair 192.168.1.100:37123 123456
+./scripts/02-post-reboot.sh 192.168.1.100:5555
+
+Then on device: Open Shizuku → Start via Wireless debugging → Pair
+
+
+POWER USER / SCRIPTING (Non-Interactive)
+----------------------------------------
+./scripts/00-complete-setup.sh settings              # Apply settings + wallpaper
+./scripts/00-complete-setup.sh wallpaper             # Set wallpaper only
+./scripts/00-complete-setup.sh apps                  # Download & install APKs
+./scripts/00-complete-setup.sh reboot                # Reconnect after reboot
+
+./scripts/01-setup-grapheneos.sh pair <ip:port> <code>   # Pair
+./scripts/01-setup-grapheneos.sh connect <ip:port>       # Connect
+./scripts/01-setup-grapheneos.sh all <ip:port>           # Do everything
+./scripts/01-setup-grapheneos.sh status                  # Check connection
+
+
+VIEW CONFIG WITHOUT RUNNING
+---------------------------
+./scripts/00-complete-setup.sh info
+
+
+CONFIGURATION FILES
+-------------------
+config/settings.conf        - All configurable settings (40+ options)
+config/recommended-apps.txt     - Checklist of apps to install via F-Droid/Aurora
+
+
+OPTIONAL FEATURES
+-----------------
+WALLPAPER: Downloads and helps set a beach wallpaper
+  - Disabled by default (requires manual steps on GrapheneOS)
+  - Enable: ENABLE_WALLPAPER="true" in settings.conf
+  - Change WALLPAPER_URL for custom image
+
+RECOMMENDED APPS: See config/recommended-apps.txt
+  - Checklist of apps to install via F-Droid or Aurora Store
+  - Core apps (F-Droid, Shizuku, Aurora, Obtainium) installed automatically
+
+
+PREREQUISITES
+-------------
+1. GrapheneOS installed on device
+2. Device and computer on same WiFi
+3. ADB installed:
+   - macOS:   brew install android-platform-tools
+   - Linux:   sudo apt install android-tools-adb
+   - Windows: developer.android.com/studio/releases/platform-tools
+
+
+WHICH SCRIPT TO USE?
+--------------------
+00-complete-setup.sh  →  First time, learning, guided setup
+01-setup-grapheneos.sh →  Automation, scripting, one-liners
+02-post-reboot.sh      →  Daily use after reboots (minimal output)
+
+
+WHAT EACH COMPONENT DOES
+------------------------
+Shizuku      = Provides ADB permissions to apps (does NOT install apps)
+Aurora Store = Downloads from Google Play, uses Shizuku for silent install
+F-Droid      = Downloads open-source apps (manual install prompts)
+Obtainium    = Downloads from GitHub, can use Shizuku for silent install
+Setup Scripts = Downloads initial APKs via computer using adb install
+
+
+FULL DOCUMENTATION
+------------------
+See SETUP.md for complete guide with all settings and app lists.
