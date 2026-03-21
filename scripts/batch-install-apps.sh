@@ -335,6 +335,7 @@ install_github() {
     local pattern="${4:-.apk}"
     local apk_path="$APK_CACHE/${pkg}.apk"
     local alt_pkg="${5:-}"
+    local release_type="${6:-list}"  # "latest" for stable, "list" for all releases
 
     if is_installed "$pkg" "$alt_pkg"; then
         echo -e "${GREEN}✓${NC} $name ${YELLOW}(already installed)${NC}"
@@ -346,8 +347,14 @@ install_github() {
 
     if [[ ! -f "$apk_path" ]] || [[ ! -s "$apk_path" ]]; then
         echo -n "checking release... "
+        local api_endpoint
+        if [[ "$release_type" == "latest" ]]; then
+            api_endpoint="https://api.github.com/repos/${repo}/releases/latest"
+        else
+            api_endpoint="https://api.github.com/repos/${repo}/releases"
+        fi
         local release_url
-        release_url=$(curl -sL "https://api.github.com/repos/${repo}/releases" | \
+        release_url=$(curl -sL "$api_endpoint" | \
             grep -o "\"browser_download_url\": \"[^\"]*${pattern}[^\"]*\"" | head -1 | cut -d'"' -f4)
 
         if [[ -n "$release_url" ]]; then
@@ -422,7 +429,8 @@ SIGNAL_URL=$(curl -s "https://updates.signal.org/android/latest.json" 2>/dev/nul
 install_url "org.thoughtcrime.securesms" "Signal" "${SIGNAL_URL:-https://updates.signal.org/android/Signal-Android-website-prod-universal-release-8.3.4.apk}"
 install_github "network.loki.messenger" "Session" "oxen-io/session-android" "universal.apk"
 install_github "org.schabi.newpipe" "NewPipe" "TeamNewPipe/NewPipe" ".apk"
-install_github "com.brave.browser" "Brave" "brave/brave-browser" "Monoarm64.apk"
+install_github "com.brave.browser" "Brave (stable)" "brave/brave-browser" "BraveMonoarm64.apk" "" "latest"
+install_github "com.brave.browser_nightly" "Brave Nightly" "brave/brave-browser" "BraveMonoarm64.apk"
 install_github "net.cozic.joplin" "Joplin" "laurent22/joplin-android" ".apk"
 install_github "com.kunzisoft.keepass.libre" "KeePassDX" "Kunzisoft/KeePassDX" ".apk" "com.kunzisoft.keepass.free"
 install_url "net.osmand.plus" "OsmAnd" "https://download.osmand.net/latest-night-build/OsmAnd-default.apk" "net.osmand.dev"
