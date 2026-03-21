@@ -467,7 +467,6 @@ install_apkeep "org.videolan.vlc" "VLC"
 
 # Aptoide API (Direct downloads)
 install_apkeep "org.thunderdog.challegram" "Telegram X"
-install_apkeep "com.discord" "Discord"
 install_apkeep "com.ubercab" "Uber"
 install_aptoide "com.google.android.inputmethod.latin" "Gboard"
 install_aptoide "com.touchtype.swiftkey" "SwiftKey"
@@ -498,6 +497,7 @@ install_apkeep "com.wuliang.xapkinstaller" "XAPK Installer"
 # AURORA STORE (requires manual tap to install)
 # ============================================
 echo -e "\n${GREEN}=== AURORA STORE (tap Install on device) ===${NC}"
+install_aurora "com.discord" "Discord"
 install_aurora "com.whatsapp" "WhatsApp"
 install_aurora "com.expressvpn.vpn" "ExpressVPN"
 install_aurora "com.ita.airways" "ITA Airways"
