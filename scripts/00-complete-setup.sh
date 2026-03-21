@@ -404,7 +404,10 @@ phase_2_pair_device() {
     echo ""
     print_auto "Pairing with device..."
     
-    if adb pair "$PAIR_ADDR" "$PAIR_CODE"; then
+    local pair_output
+    pair_output=$(adb pair "$PAIR_ADDR" "$PAIR_CODE" 2>&1)
+    echo "$pair_output"
+    if echo "$pair_output" | grep -qi "successfully paired\|paired to\|success"; then
         echo -e "${GREEN}✓ Paired successfully${NC}"
     else
         echo -e "${RED}✗ Pairing failed. Check code and try again.${NC}"
@@ -424,7 +427,10 @@ phase_3_connect() {
     
     print_auto "Connecting to $MAIN_ADDR..."
     
-    if adb connect "$MAIN_ADDR"; then
+    local connect_output
+    connect_output=$(adb connect "$MAIN_ADDR" 2>&1)
+    echo "$connect_output"
+    if echo "$connect_output" | grep -qi "connected to\|already connected"; then
         echo ""
         DEVICE_ADDR="$MAIN_ADDR"
         echo -e "Using device: ${GREEN}$DEVICE_ADDR${NC}"
@@ -752,19 +758,33 @@ phase_5_download_apks() {
     if [[ "$INSTALL_FDROID" == "true" ]]; then
         ((step++))
         echo "[$step/$total] Downloading F-Droid..."
-        if curl -L -o "fdroid.apk" "https://f-droid.org/F-Droid.apk" 2>/dev/null; then
+        if curl -L -o "fdroid.apk" "https://f-droid.org/F-Droid.apk" 2>/dev/null && \
+                file "fdroid.apk" 2>/dev/null | grep -q "Zip\|Android"; then
             echo -e "      ${GREEN}✓${NC} F-Droid downloaded"
         else
+            rm -f "fdroid.apk"
             echo -e "      ${YELLOW}⚠${NC} F-Droid download failed"
         fi
     fi
     
     if [[ "$INSTALL_AURORA_STORE" == "true" ]]; then
         ((step++))
-        echo "[$step/$total] Downloading Aurora Store..."
-        if curl -L -o "aurora-store.apk" "https://aurorastore.org/AuroraStore.apk" 2>/dev/null; then
+        echo "[$step/$total] Downloading Aurora Store (from F-Droid)..."
+        local aurora_version
+        aurora_version=$(curl -s "https://f-droid.org/api/v1/packages/com.aurora.store" 2>/dev/null | \
+            grep -o '"suggestedVersionCode":[0-9]*' | grep -o '[0-9]*')
+        local aurora_downloaded=false
+        if [[ -n "$aurora_version" ]]; then
+            if curl -L -o "aurora-store.apk" \
+                    "https://f-droid.org/repo/com.aurora.store_${aurora_version}.apk" 2>/dev/null && \
+                    file "aurora-store.apk" 2>/dev/null | grep -q "Zip\|Android"; then
+                aurora_downloaded=true
+            fi
+        fi
+        if [[ "$aurora_downloaded" == "true" ]]; then
             echo -e "      ${GREEN}✓${NC} Aurora Store downloaded"
         else
+            rm -f "aurora-store.apk"
             echo -e "      ${YELLOW}⚠${NC} Aurora Store download failed - install from F-Droid later"
         fi
     fi
@@ -774,40 +794,36 @@ phase_5_download_apks() {
         echo "[$step/$total] Downloading Obtainium..."
         OBTAINIUM_URL=$(curl -s https://api.github.com/repos/ImranR98/Obtainium/releases/latest | \
             grep "browser_download_url.*\.apk" | grep -v "fdroid" | head -1 | cut -d '"' -f 4)
-        if [[ -n "$OBTAINIUM_URL" ]] && curl -L -o "obtainium.apk" "$OBTAINIUM_URL" 2>/dev/null; then
+        if [[ -n "$OBTAINIUM_URL" ]] && curl -L -o "obtainium.apk" "$OBTAINIUM_URL" 2>/dev/null && \
+                file "obtainium.apk" 2>/dev/null | grep -q "Zip\|Android"; then
             echo -e "      ${GREEN}✓${NC} Obtainium downloaded"
         else
+            rm -f "obtainium.apk"
             echo -e "      ${YELLOW}⚠${NC} Obtainium download failed - install from F-Droid later"
         fi
     fi
     
     if [[ "$INSTALL_CHROME" == "true" ]]; then
         ((step++))
-        echo "[$step/$total] Downloading Chrome from APKMirror..."
-        # Get latest Chrome stable APK from APKMirror
-        CHROME_URL="https://www.apkmirror.com/wp-content/themes/flavor-flavor-flavor/themes/flavor-flavor-flavor/fetch-apk.php?id=688855"
-        if curl -L -A "Mozilla/5.0" -o "chrome.apk" "https://download.apkmirror.com/downloads/google-inc/chrome/chrome-131-0-6778-260-release/com.android.chrome_538977855.apk" 2>/dev/null; then
-            echo -e "      ${GREEN}✓${NC} Chrome downloaded"
-        else
-            echo -e "      ${YELLOW}⚠${NC} Chrome download failed - download manually from APKMirror"
-        fi
+        echo "[$step/$total] Downloading Chrome..."
+        # Chrome is only available via Google Play - install via Aurora Store after setup
+        echo -e "      ${YELLOW}⚠${NC} Chrome cannot be auto-downloaded (Google Play only)"
+        echo -e "         Install via Aurora Store after setup: search 'Google Chrome'"
     fi
     
     if [[ "$INSTALL_APKMIRROR" == "true" ]]; then
         ((step++))
         echo "[$step/$total] Downloading APKMirror Installer..."
-        # APKMirror Installer from GitHub
-        APKMIRROR_URL=$(curl -s https://api.github.com/repos/nicholasbishop/apkmirror-installer/releases/latest | \
+        # Try GitHub releases for APKMirror Installer
+        APKMIRROR_URL=$(curl -s https://api.github.com/repos/apkmirror/apkmirror-installer/releases/latest 2>/dev/null | \
             grep "browser_download_url.*\.apk" | head -1 | cut -d '"' -f 4)
-        if [[ -n "$APKMIRROR_URL" ]] && curl -L -o "apkmirror-installer.apk" "$APKMIRROR_URL" 2>/dev/null; then
+        if [[ -n "$APKMIRROR_URL" ]] && curl -L -o "apkmirror-installer.apk" "$APKMIRROR_URL" 2>/dev/null && \
+                file "apkmirror-installer.apk" 2>/dev/null | grep -q "Zip\|Android"; then
             echo -e "      ${GREEN}✓${NC} APKMirror Installer downloaded"
         else
-            # Fallback: try direct APKMirror link
-            if curl -L -A "Mozilla/5.0" -o "apkmirror-installer.apk" "https://download.apkmirror.com/downloads/apkmirror/general/apkmirror-installer/apkmirror-installer-1-4-release/apkmirror-installer_1.4_apkmirror.apk" 2>/dev/null; then
-                echo -e "      ${GREEN}✓${NC} APKMirror Installer downloaded"
-            else
-                echo -e "      ${YELLOW}⚠${NC} APKMirror Installer download failed - download manually from APKMirror"
-            fi
+            rm -f "apkmirror-installer.apk"
+            echo -e "      ${YELLOW}⚠${NC} APKMirror Installer download failed"
+            echo -e "         Download manually from: https://www.apkmirror.com/apk/apkmirror/apkmirror-installer/"
         fi
     fi
     
@@ -849,10 +865,12 @@ phase_6_install_apks() {
         if [[ -f "$apk" ]]; then
             name=$(basename "$apk")
             echo -n "Installing $name... "
-            if adb_cmd install -r "$apk" 2>/dev/null | grep -q "Success"; then
+            local install_output
+            install_output=$(adb_cmd install -r "$apk" 2>&1) || true
+            if echo "$install_output" | grep -q "Success"; then
                 echo -e "${GREEN}✓${NC}"
             else
-                echo -e "${YELLOW}⚠ Failed (may already be installed)${NC}"
+                echo -e "${YELLOW}⚠ Failed: $install_output${NC}"
             fi
         fi
     done
@@ -865,29 +883,29 @@ phase_6_install_apks() {
     
     # F-Droid permissions - allow installing apps
     adb_cmd shell appops set org.fdroid.fdroid REQUEST_INSTALL_PACKAGES allow 2>/dev/null && \
-        echo -e "   ${GREEN}✓${NC} F-Droid: Install unknown apps"
+        echo -e "   ${GREEN}✓${NC} F-Droid: Install unknown apps" || true
     adb_cmd shell pm grant org.fdroid.fdroid android.permission.POST_NOTIFICATIONS 2>/dev/null && \
-        echo -e "   ${GREEN}✓${NC} F-Droid: Notifications"
+        echo -e "   ${GREEN}✓${NC} F-Droid: Notifications" || true
     adb_cmd shell dumpsys deviceidle whitelist +org.fdroid.fdroid >/dev/null 2>&1 && \
-        echo -e "   ${GREEN}✓${NC} F-Droid: Battery exemption"
+        echo -e "   ${GREEN}✓${NC} F-Droid: Battery exemption" || true
     
     # Aurora Store permissions
     adb_cmd shell appops set com.aurora.store REQUEST_INSTALL_PACKAGES allow 2>/dev/null && \
-        echo -e "   ${GREEN}✓${NC} Aurora Store: Install unknown apps"
+        echo -e "   ${GREEN}✓${NC} Aurora Store: Install unknown apps" || true
     adb_cmd shell pm grant com.aurora.store android.permission.POST_NOTIFICATIONS 2>/dev/null && \
-        echo -e "   ${GREEN}✓${NC} Aurora Store: Notifications"
+        echo -e "   ${GREEN}✓${NC} Aurora Store: Notifications" || true
     adb_cmd shell dumpsys deviceidle whitelist +com.aurora.store >/dev/null 2>&1 && \
-        echo -e "   ${GREEN}✓${NC} Aurora Store: Background downloads (battery exemption)"
+        echo -e "   ${GREEN}✓${NC} Aurora Store: Background downloads (battery exemption)" || true
     
     # Obtainium permissions - allow installing apps
     adb_cmd shell appops set dev.imranr.obtainium REQUEST_INSTALL_PACKAGES allow 2>/dev/null && \
-        echo -e "   ${GREEN}✓${NC} Obtainium: Install unknown apps"
+        echo -e "   ${GREEN}✓${NC} Obtainium: Install unknown apps" || true
     
     # Files app / file managers - allow sideloading APKs from Downloads
     adb_cmd shell appops set com.google.android.documentsui REQUEST_INSTALL_PACKAGES allow 2>/dev/null && \
-        echo -e "   ${GREEN}✓${NC} Files: Install unknown apps (sideload from Downloads)"
+        echo -e "   ${GREEN}✓${NC} Files: Install unknown apps (sideload from Downloads)" || true
     adb_cmd shell appops set com.android.documentsui REQUEST_INSTALL_PACKAGES allow 2>/dev/null && \
-        echo -e "   ${GREEN}✓${NC} DocumentsUI: Install unknown apps"
+        echo -e "   ${GREEN}✓${NC} DocumentsUI: Install unknown apps" || true
     
     echo ""
 }
@@ -1026,11 +1044,13 @@ phase_6c_batch_apk_install() {
                 echo -n "    Installing... "
             fi
             
-            if adb_cmd install -r "$APK_DIR/$filename" 2>/dev/null | grep -q "Success"; then
+            local batch_install_output
+            batch_install_output=$(adb_cmd install -r "$APK_DIR/$filename" 2>&1) || true
+            if echo "$batch_install_output" | grep -q "Success"; then
                 echo -e "${GREEN}✓${NC}"
                 ((success++))
             else
-                echo -e "${YELLOW}⚠ Failed${NC}"
+                echo -e "${YELLOW}⚠ Failed: $batch_install_output${NC}"
             fi
         else
             echo -e "${RED}✗ Download failed${NC}"
