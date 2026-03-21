@@ -437,13 +437,9 @@ install_url "net.osmand.plus" "OsmAnd" "https://download.osmand.net/latest-night
 install_github "org.audiobookshelf.app" "Audiobookshelf" "advplyr/audiobookshelf-app" "app-release.apk" "com.audiobookshelf.app"
 
 # ============================================
-# PROPRIETARY APPS (Aptoide API)
+# PROPRIETARY APPS
 # ============================================
 echo -e "\n${GREEN}=== PROPRIETARY APPS ===${NC}"
-
-# Official Sources
-# WhatsApp - CDN URLs require auth; install via Aurora Store
-install_aurora "com.whatsapp" "WhatsApp"
 
 # VLC - use apkeep to get correct arm64 build from APKPure
 install_apkeep "org.videolan.vlc" "VLC"
@@ -451,10 +447,9 @@ install_apkeep "org.videolan.vlc" "VLC"
 # Aptoide API (Direct downloads)
 install_aptoide "org.thunderdog.challegram" "Telegram X"
 install_aptoide "com.discord" "Discord"
-install_aptoide "com.ubercab" "Uber"
+install_apkeep "com.ubercab" "Uber"
 install_aptoide "com.google.android.inputmethod.latin" "Gboard"
 install_aptoide "com.touchtype.swiftkey" "SwiftKey"
-install_aurora "com.expressvpn.vpn" "ExpressVPN"
 install_aptoide "com.google.android.GoogleCamera" "Pixel Camera"
 install_apkeep "com.deepl.mobiletranslator" "DeepL"
 install_aptoide "com.microsoft.translator" "Microsoft Translator"
@@ -467,7 +462,6 @@ install_apkeep "com.prioritypass3" "Priority Pass"
 install_apkeep "org.fedorahosted.freeotp" "FreeOTP"
 install_apkeep "com.google.android.apps.recorder" "Voice Recorder"
 install_apkeep "com.roon.mobile" "Roon"
-install_aurora "com.ita.airways" "ITA Airways"
 install_apkeep "de.danoeh.antennapod" "AntennaPod"
 install_apkeep "org.cromite.cromite" "Cromite"
 install_apkeep "com.neutroncode.mpeval" "Neutron Player"
@@ -479,11 +473,13 @@ install_apkeep "com.grabtaxi.passenger" "Grab"
 install_apkeep "com.apkpure.aegon" "APKPure App"
 install_apkeep "com.wuliang.xapkinstaller" "XAPK Installer"
 
-
 # ============================================
-# AURORA STORE (apps needing Play Store arm64 builds)
+# AURORA STORE (requires manual tap to install)
 # ============================================
-echo -e "\n${GREEN}=== AURORA STORE (manual install) ===${NC}"
+echo -e "\n${GREEN}=== AURORA STORE (tap Install on device) ===${NC}"
+install_aurora "com.whatsapp" "WhatsApp"
+install_aurora "com.expressvpn.vpn" "ExpressVPN"
+install_aurora "com.ita.airways" "ITA Airways"
 install_aurora "ch.sbb.mobile.android.b2c" "SBB Mobile"
 install_aurora "com.amadeus.merci.client.ui" "Singapore Airlines"
 
