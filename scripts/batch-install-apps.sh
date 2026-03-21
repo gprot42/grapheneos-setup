@@ -445,8 +445,8 @@ echo -e "\n${GREEN}=== PROPRIETARY APPS ===${NC}"
 install_apkeep "org.videolan.vlc" "VLC"
 
 # Aptoide API (Direct downloads)
-install_aptoide "org.thunderdog.challegram" "Telegram X"
-install_aptoide "com.discord" "Discord"
+install_apkeep "org.thunderdog.challegram" "Telegram X"
+install_apkeep "com.discord" "Discord"
 install_apkeep "com.ubercab" "Uber"
 install_aptoide "com.google.android.inputmethod.latin" "Gboard"
 install_aptoide "com.touchtype.swiftkey" "SwiftKey"
