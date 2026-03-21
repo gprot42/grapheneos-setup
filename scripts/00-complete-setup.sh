@@ -503,6 +503,10 @@ phase_4_apply_settings() {
         adb_cmd shell settings put global private_dns_mode hostname
         adb_cmd shell settings put global private_dns_specifier "$PRIVATE_DNS_PROVIDER"
         echo -e "      ${GREEN}✓${NC} Private DNS set to $PRIVATE_DNS_PROVIDER"
+    else
+        # Explicitly disable Private DNS to avoid DNS resolution failures
+        adb_cmd shell settings put global private_dns_mode off 2>/dev/null || true
+        echo "      Private DNS disabled (using network default DNS)"
     fi
     
     if [[ "$ENABLE_PREFERRED_NETWORK" == "true" ]]; then
