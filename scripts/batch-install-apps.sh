@@ -214,6 +214,15 @@ install_aptoide() {
                 ((FAILED++))
                 return 1
             fi
+            # Validate package name
+            local actual_pkg
+            actual_pkg=$(aapt dump badging "$apk_path" 2>/dev/null | grep "^package:" | grep -o "name='[^']*'" | cut -d"'" -f2)
+            if [[ -n "$actual_pkg" && "$actual_pkg" != "$pkg" ]]; then
+                echo -e "${RED}wrong app (got $actual_pkg)${NC}"
+                rm -f "$apk_path"
+                ((FAILED++))
+                return 1
+            fi
         else
             echo -e "${RED}download failed${NC}"
             rm -f "$apk_path"
@@ -294,6 +303,18 @@ install_apkeep() {
         echo -e "${RED}not found${NC}"
         ((FAILED++))
         return 1
+    fi
+
+    # Validate package name of downloaded APK (catch wrong-app downloads)
+    if [[ -f "$apk_path" ]]; then
+        local actual_pkg
+        actual_pkg=$(aapt dump badging "$apk_path" 2>/dev/null | grep "^package:" | grep -o "name='[^']*'" | cut -d"'" -f2)
+        if [[ -n "$actual_pkg" && "$actual_pkg" != "$pkg" ]]; then
+            echo -e "${RED}wrong app downloaded (got $actual_pkg, expected $pkg)${NC}"
+            rm -f "$apk_path"
+            ((FAILED++))
+            return 1
+        fi
     fi
 
     # Handle XAPK (split APK bundle) vs regular APK
