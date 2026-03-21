@@ -455,7 +455,6 @@ install_aptoide "com.dbs.sg.dbsmbanking" "DBS Digibank"
 install_aptoide "com.yoc.swiss.swiss" "Swiss Airlines"
 
 # APKPure via apkeep (for apps with wrong arch in Aptoide or not available)
-install_apkeep "com.skype.raider" "Skype"
 install_apkeep "com.prioritypass3" "Priority Pass"
 install_apkeep "org.fedorahosted.freeotp" "FreeOTP"
 install_apkeep "com.google.android.apps.recorder" "Voice Recorder"
