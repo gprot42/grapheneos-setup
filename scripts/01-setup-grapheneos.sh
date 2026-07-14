@@ -84,8 +84,8 @@ cmd_settings() {
     echo "Applying system settings..."
     echo ""
     
-    echo "[1/7] Disabling auto time sync (prevents NTP pings)..."
-    adb shell settings put global auto_time 0
+    echo "[1/7] Enabling automatic date & time..."
+    adb shell settings put global auto_time 1
     
     echo "[2/7] Enabling battery percentage in status bar..."
     adb shell settings put system status_bar_show_battery_percent 1
